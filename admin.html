@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wepesi Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>')</script>
+<script>
+/* Your Supabase details. Keep the quotation marks. Put the same two values in index.html and admin.html. */
+window.WEPESI_CONFIG = {
+  SUPABASE_URL: "https://nejqtgadgelbwgdgmpnr.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lanF0Z2FkZ2VsYndnZGdtcG5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyNTgzMjksImV4cCI6MjEwODgzNDMyOX0.Mz2q1xwAQPrY_Z8UgXj0S6bpWaGzbgjFFJccapi-aF8"
+};
+</script>
+<style>
+  :root{--ink:#0E2F2B;--ink-2:#17443E;--mist:#EDF1EE;--paper:#fff;--wood:#7C3A24;--brass:#D2A24A;--text:#16231F;--muted:#5B6B65;--line:#D6DED9;--danger:#A32A1B;--radius:16px;--ease:cubic-bezier(.22,.8,.24,1)}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:'Figtree',system-ui,sans-serif;color:var(--text);background:var(--mist);line-height:1.55;-webkit-font-smoothing:antialiased}
+  h1,h2{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;line-height:1.1}
+  :focus-visible{outline:3px solid var(--brass);outline-offset:3px;border-radius:6px}
+  .wrap{width:min(1080px,100% - 32px);margin-inline:auto}
+  header{background:var(--ink);color:#fff}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font:800 1.2rem 'Bricolage Grotesque';text-decoration:none;color:#fff}
+  .brand span{color:var(--brass)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:600 .95rem 'Figtree';padding:11px 20px;border-radius:999px;text-decoration:none;transition:transform .3s var(--ease),box-shadow .3s var(--ease),opacity .3s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  .btn-wood{background:var(--wood);color:#fff}
+  .btn-line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+  .btn-danger{background:var(--danger);color:#fff}
+  .btn-sm{padding:7px 14px;font-size:.88rem}
+  main{padding-block:32px 80px}
+  .card{background:var(--paper);border-radius:var(--radius);padding:26px;box-shadow:0 1px 0 var(--line)}
+  .login{max-width:420px;margin:40px auto}
+  .grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  h2{font-size:1.45rem;margin-bottom:16px}
+  form{display:grid;gap:14px}
+  label,.lab{display:grid;gap:6px;font-weight:600;font-size:.9rem}
+  input,select,textarea{font:400 1rem 'Figtree';padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--mist);color:var(--text);width:100%;transition:border-color .25s,box-shadow .25s,background .25s}
+  input:focus,select:focus,textarea:focus{outline:0;border-color:var(--wood);background:#fff;box-shadow:0 0 0 4px rgba(124,58,36,.12)}
+  textarea{min-height:90px;resize:vertical}
+  small{color:var(--muted);font-weight:400}
+  .preview{aspect-ratio:4/3;border-radius:12px;background:var(--mist);border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--muted);overflow:hidden;font-size:.9rem;text-align:center;padding:8px}
+  .preview img{width:100%;height:100%;object-fit:cover}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .toolbar label{display:flex;align-items:center;gap:8px;font-weight:500}
+  .toolbar input{width:auto}
+  .list{display:grid;gap:10px}
+  .item{display:grid;grid-template-columns:auto 64px 1fr auto;gap:14px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--mist);transition:background .25s,transform .35s var(--ease)}
+  .item:hover{background:#E3EAE6}
+  .item input[type=checkbox]{width:20px;height:20px;accent-color:var(--wood)}
+  .item img{width:64px;height:48px;object-fit:cover;border-radius:8px;background:#fff}
+  .item b{display:block;font-weight:600}
+  .item span{color:var(--muted);font-size:.9rem}
+  .empty{padding:36px 8px;text-align:center;color:var(--muted)}
+  .msg{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .35s,transform .45s var(--ease);max-width:calc(100% - 32px);text-align:center;z-index:20}
+  .msg.show{opacity:1;transform:translate(-50%,0)}
+  .msg.err{background:var(--danger)}
+  .notice{background:#FFF3D6;color:#5A3F00;padding:16px 18px;border-radius:12px}
+  [hidden]{display:none !important}
+  @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms !important;animation:none !important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html">Wepesi <span>Admin</span></a>
+    <button class="btn btn-line btn-sm" id="signOut" hidden>Sign out</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card notice" id="needsSetup" hidden>
+    <h2>Connect Supabase first</h2>
+    <p id="setupWhy">Open <code>config.js</code> and paste in your Supabase project URL and anon key. The steps are in <code>SETUP.md</code>.</p>
+  </section>
+
+  <section class="card login" id="loginView" hidden>
+    <h2>Owner login</h2>
+    <form id="loginForm">
+      <label>Email <input type="email" name="email" required autocomplete="username"></label>
+      <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn btn-wood" type="submit" id="loginBtn">Log in</button>
+    </form>
+  </section>
+
+  <div class="grid" id="dash" hidden>
+    <section class="card">
+      <h2 id="formTitle">Add an item</h2>
+      <form id="itemForm">
+        <div class="lab">Photo
+          <div class="preview" id="preview">No photo chosen</div>
+          <input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+          <small>Phone photos are shrunk automatically before upload.</small>
+        </div>
+        <label>Name <input name="name" required maxlength="120" placeholder="Mvule Queen Bed"></label>
+        <label>Category
+          <select name="category" id="category" required></select>
+        </label>
+        <label>Price in KSh <input name="price" type="number" inputmode="numeric" min="0" step="1" required placeholder="54000"></label>
+        <label>Description <textarea name="description" maxlength="500" placeholder="One or two short sentences."></textarea></label>
+        <label>Details <small>One per line, up to 8. For example size, material.</small>
+          <textarea name="specs" placeholder="5 x 6 ft&#10;Solid hardwood"></textarea>
+        </label>
+        <div class="row">
+          <button class="btn btn-wood" type="submit" id="saveBtn">Save item</button>
+          <button class="btn btn-line" type="button" id="cancelEdit" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Items on the site <small id="count"></small></h2>
+      <div class="toolbar">
+        <label><input type="checkbox" id="selectAll"> Select all</label>
+        <button class="btn btn-danger btn-sm" id="deleteSel" disabled>Delete selected</button>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+  </div>
+</main>
+
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+<script>
+const CATS = ["Beds","Sofas","Tables","Wardrobes","Chairs","Shelves","Other"];
+const cfg = window.WEPESI_CONFIG || {};
+const $ = (s) => document.querySelector(s);
+const money = (n) => "KSh " + Number(n).toLocaleString("en-KE");
+let db = null, items = [], editing = null, pickedFile = null;
+
+function toast(text, isErr){
+  const m = $("#msg");
+  m.textContent = text;
+  m.classList.toggle("err", !!isErr);
+  m.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => m.classList.remove("show"), isErr ? 6000 : 3200);
+}
+
+function el(tag, props = {}, ...kids){
+  const e = document.createElement(tag);
+  Object.entries(props).forEach(([k, v]) => {
+    if(k === "class") e.className = v;
+    else if(k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  });
+  kids.forEach(k => e.append(k));
+  return e;
+}
+
+/* ---------- views ---------- */
+function show(view){
+  $("#needsSetup").hidden = view !== "setup";
+  $("#loginView").hidden = view !== "login";
+  $("#dash").hidden = view !== "dash";
+  $("#signOut").hidden = view !== "dash";
+}
+
+async function start(){
+  $("#category").innerHTML = CATS.map(c => `<option>${c}</option>`).join("");
+  let why = "";
+  if(!window.WEPESI_CONFIG) why = "The settings block at the top of this file is missing or has a typo. Compare it with the example in SETUP.md.";
+  else if(!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || cfg.SUPABASE_ANON_KEY.startsWith("PASTE")) why = "Almost there: replace PASTE_YOUR_ANON_KEY_HERE near the top of this file with your anon key, between the quotation marks, then refresh.";
+  else if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cfg.SUPABASE_URL.trim())) why = "The URL in config.js should look like https://yourproject.supabase.co with nothing after it.";
+  else if(!window.supabase) why = "config.js is fine, but the Supabase library did not download. Check that this device is online, then refresh.";
+  if(why){ $("#setupWhy").textContent = why; show("setup"); return; }
+  db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  db.auth.onAuthStateChange((_event, session) => { route(session); });
+  const { data } = await db.auth.getSession();
+  route(data.session);
+}
+
+let routed = null;
+function route(session){
+  const key = session ? session.user.id : "none";
+  if(routed === key) return;
+  routed = key;
+  if(session){ show("dash"); loadItems(); } else { show("login"); }
+}
+
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const btn = $("#loginBtn");
+  btn.disabled = true; btn.textContent = "Logging in";
+  const { error } = await db.auth.signInWithPassword({ email: f.get("email").trim(), password: f.get("password") });
+  btn.disabled = false; btn.textContent = "Log in";
+  if(error) toast("That email or password is not right. Check both and try again.", true);
+  else e.target.reset();
+});
+
+$("#signOut").addEventListener("click", async () => { await db.auth.signOut(); });
+
+/* ---------- items ---------- */
+async function loadItems(){
+  const { data, error } = await db.from("items").select("*").order("created_at", { ascending: false });
+  if(error){ toast("Could not load items: " + error.message, true); return; }
+  items = data;
+  renderList();
+}
+
+function renderList(){
+  const list = $("#list");
+  list.replaceChildren();
+  $("#count").textContent = items.length ? "(" + items.length + ")" : "";
+  if(!items.length){
+    list.append(el("p", { class: "empty" }, "No items yet. Add your first one on the left."));
+  }
+  items.forEach(it => {
+    const cb = el("input", { type: "checkbox", "data-id": it.id, "aria-label": "Select " + it.name });
+    cb.addEventListener("change", syncSelection);
+    const img = el("img", { alt: "", loading: "lazy" });
+    if(it.photo_url) img.src = it.photo_url;
+    const row = el("div", { class: "item" },
+      cb, img,
+      el("div", {}, el("b", {}, it.name), el("span", {}, it.category + ", " + money(it.price))),
+      el("button", { class: "btn btn-line btn-sm", type: "button", onclick: () => startEdit(it.id) }, "Edit")
+    );
+    list.append(row);
+  });
+  syncSelection();
+}
+
+function selectedIds(){ return [...document.querySelectorAll("#list input[type=checkbox]:checked")].map(c => c.dataset.id); }
+function syncSelection(){
+  const all = document.querySelectorAll("#list input[type=checkbox]");
+  const n = selectedIds().length;
+  $("#deleteSel").disabled = n === 0;
+  $("#deleteSel").textContent = n ? "Delete selected (" + n + ")" : "Delete selected";
+  $("#selectAll").checked = all.length > 0 && n === all.length;
+}
+$("#selectAll").addEventListener("change", e => {
+  document.querySelectorAll("#list input[type=checkbox]").forEach(c => c.checked = e.target.checked);
+  syncSelection();
+});
+
+$("#deleteSel").addEventListener("click", async () => {
+  const ids = selectedIds();
+  if(!ids.length) return;
+  if(!confirm("Delete " + ids.length + " item" + (ids.length > 1 ? "s" : "") + " and their photos? This cannot be undone.")) return;
+  const paths = items.filter(i => ids.includes(i.id) && i.photo_path).map(i => i.photo_path);
+  const btn = $("#deleteSel"); btn.disabled = true;
+  const { error } = await db.from("items").delete().in("id", ids);
+  if(error){ toast("Could not delete: " + error.message, true); syncSelection(); return; }
+  if(paths.length){
+    const r = await db.storage.from("photos").remove(paths);
+    if(r.error) toast("Items deleted, but some photo files could not be removed.", true);
+    else toast("Deleted " + ids.length + " item" + (ids.length > 1 ? "s" : "") + ".");
+  } else toast("Deleted.");
+  if(editing && ids.includes(editing.id)) resetForm();
+  loadItems();
+});
+
+/* ---------- form ---------- */
+function setPreview(src){
+  const p = $("#preview");
+  p.replaceChildren();
+  if(src) p.append(el("img", { src, alt: "Photo preview" }));
+  else p.textContent = "No photo chosen";
+}
+
+$("#photo").addEventListener("change", e => {
+  pickedFile = e.target.files[0] || null;
+  if(pickedFile) setPreview(URL.createObjectURL(pickedFile));
+  else setPreview(editing ? editing.photo_url : null);
+});
+
+function resetForm(){
+  editing = null; pickedFile = null;
+  $("#itemForm").reset();
+  $("#photo").value = "";
+  setPreview(null);
+  $("#formTitle").textContent = "Add an item";
+  $("#saveBtn").textContent = "Save item";
+  $("#cancelEdit").hidden = true;
+}
+$("#cancelEdit").addEventListener("click", resetForm);
+
+function startEdit(id){
+  const it = items.find(x => x.id === id); if(!it) return;
+  editing = it; pickedFile = null;
+  const f = $("#itemForm");
+  f.elements.name.value = it.name;
+  f.elements.category.value = CATS.includes(it.category) ? it.category : "Other";
+  f.elements.price.value = it.price;
+  f.elements.description.value = it.description || "";
+  f.elements.specs.value = (it.specs || []).join("\n");
+  $("#photo").value = "";
+  setPreview(it.photo_url);
+  $("#formTitle").textContent = "Edit item";
+  $("#saveBtn").textContent = "Save changes";
+  $("#cancelEdit").hidden = false;
+  f.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function compress(file, max = 1400, quality = 0.82){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s);
+      c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error("Could not process the photo.")), "image/jpeg", quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("This browser cannot read that photo. Try a JPG or PNG.")); };
+    img.src = url;
+  });
+}
+
+$("#itemForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target;
+  const btn = $("#saveBtn");
+  if(!editing && !pickedFile){ toast("Choose a photo for the new item.", true); return; }
+  const price = Math.round(Number(f.elements.price.value));
+  if(!(price >= 0)){ toast("Enter the price as a number.", true); return; }
+  const row = {
+    name: f.elements.name.value.trim(),
+    category: f.elements.category.value,
+    price,
+    description: f.elements.description.value.trim(),
+    specs: f.elements.specs.value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 8)
+  };
+  btn.disabled = true;
+  const label = btn.textContent;
+  btn.textContent = "Saving";
+  let newPath = null;
+  try{
+    if(pickedFile){
+      btn.textContent = "Uploading photo";
+      const blob = await compress(pickedFile);
+      newPath = "items/" + crypto.randomUUID() + ".jpg";
+      const up = await db.storage.from("photos").upload(newPath, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+      if(up.error) throw up.error;
+      row.photo_path = newPath;
+      row.photo_url = db.storage.from("photos").getPublicUrl(newPath).data.publicUrl;
+    }
+    let res;
+    if(editing) res = await db.from("items").update(row).eq("id", editing.id);
+    else res = await db.from("items").insert(row);
+    if(res.error) throw res.error;
+    if(editing && newPath && editing.photo_path){
+      await db.storage.from("photos").remove([editing.photo_path]);
+    }
+    toast(editing ? "Changes saved." : "Item added. It is live on the site.");
+    resetForm();
+    loadItems();
+  }catch(err){
+    if(newPath) await db.storage.from("photos").remove([newPath]);
+    toast("Could not save: " + (err.message || err), true);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = editing ? "Save changes" : "Save item";
+  }
+});
+
+start();
+</script>
+</body>
+</html>
